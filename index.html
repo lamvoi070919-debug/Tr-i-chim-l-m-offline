@@ -1,862 +1,177 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#145f34" />
-  <title>Trại Chim Câu 1.800 Ô - Offline</title>
-  <style>
-    :root {
-      --primary: #145f34;
-      --primary-light: #e6f4ea;
-      --bg: #f3f7f4;
-      --card: #ffffff;
-      --text: #1c2b22;
-      --muted: #5c7064;
-      --border: #d5e2da;
-      --danger: #c5221f;
-      --warn: #e37400;
-      --info: #1967d2;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg); color: var(--text); padding-bottom: 80px;
-    }
-    header {
-      background: var(--primary); color: #fff; padding: 12px 16px;
-      position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 6px rgba(0,0,0,0.12);
-    }
-    header h1 { margin: 0; font-size: 17px; display: flex; justify-content: space-between; align-items: center; }
-    #syncStatus { font-size: 12px; opacity: 0.92; margin-top: 4px; }
-
-    .nav-tabs {
-      display: flex; background: #fff; border-bottom: 1px solid var(--border);
-      position: sticky; top: 58px; z-index: 90; overflow-x: auto;
-    }
-    .nav-tabs button {
-      flex: 1; padding: 11px 6px; border: none; background: none; font-size: 13px;
-      font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent; white-space: nowrap;
-    }
-    .nav-tabs button.active { color: var(--primary); border-bottom-color: var(--primary); background: var(--primary-light); }
-
-    .container { padding: 12px; max-width: 820px; margin: 0 auto; }
-    .section { display: none; }
-    .section.active { display: block; }
-
-    .card {
-      background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 12px;
-      border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-    }
-    .card h2 { margin: 0 0 10px 0; font-size: 15px; color: var(--primary); }
-
-    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .stat-box { background: var(--card); border: 1px solid var(--border); padding: 10px 6px; border-radius: 10px; text-align: center; }
-    .stat-box .num { font-size: 19px; font-weight: 700; color: var(--primary); }
-    .stat-box .lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
-
-    .form-group { margin-bottom: 10px; }
-    label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: var(--text); }
-    input, select, textarea {
-      width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px;
-      font-size: 14px; background: #fff; color: var(--text);
-    }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
-
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      width: 100%; padding: 11px; border: none; border-radius: 8px; font-size: 14px;
-      font-weight: 600; cursor: pointer; background: var(--primary); color: #fff;
-    }
-    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
-    .btn-warn { background: var(--warn); color: #fff; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-sm { padding: 5px 9px; font-size: 12px; width: auto; }
-
-    .list-item {
-      padding: 9px 0; border-bottom: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px;
-    }
-    .list-item:last-child { border-bottom: none; }
-    .badge {
-      display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600;
-      background: var(--primary-light); color: var(--primary); white-space: nowrap;
-    }
-    .badge.warn { background: #fef7e0; color: #b06000; }
-    .badge.danger { background: #fce8e6; color: var(--danger); }
-    .badge.info { background: #e8f0fe; color: var(--info); }
-
-    .coop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 6px; }
-    .coop-cell {
-      border: 1px solid var(--border); border-radius: 8px; padding: 7px 3px; text-align: center;
-      font-size: 12px; background: #fff; cursor: pointer;
-    }
-    .coop-cell.ap { background: #fef7e0; border-color: #f9ab00; }
-    .coop-cell.nuoi { background: #e6f4ea; border-color: #1e8e3e; }
-    .coop-cell.apnuoi { background: #e8f0fe; border-color: #1967d2; }
-    .coop-cell.chode { background: #f8f9fa; border-color: #dadce0; }
-    .coop-cell.warn { border: 2px solid var(--danger); }
-
-    #toast {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-      background: #202124; color: #fff; padding: 10px 18px; border-radius: 20px;
-      font-size: 13px; z-index: 999; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.25);
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Trại Chim Câu 1.800 Ô</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,sans-serif;background:#f3f7f4;color:#1c2b22;padding-bottom:60px}
+header{background:#145f34;color:#fff;padding:12px 15px;position:sticky;top:0;z-index:10}
+header h1{margin:0;font-size:17px}#syncStatus{font-size:12px;margin-top:4px;opacity:.9}
+.tabs{display:flex;background:#fff;border-bottom:1px solid #d5e2da;overflow-x:auto}
+.tabs button{flex:1;padding:11px 6px;border:none;background:none;font-weight:600;color:#5c7064;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button.active{color:#145f34;border-bottom-color:#145f34;background:#e6f4ea}
+.box{padding:12px;max-width:800px;margin:auto}.sec{display:none}.sec.active{display:block}
+.card{background:#fff;border-radius:10px;padding:13px;margin-bottom:11px;border:1px solid #d5e2da}
+.card h3{margin:0 0 9px;font-size:15px;color:#145f34}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}
+.st{background:#fff;border:1px solid #d5e2da;padding:9px 4px;border-radius:8px;text-align:center}
+.st b{font-size:18px;color:#145f34;display:block}.st span{font-size:11px;color:#5c7064}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+input,select{width:100%;padding:9px;border:1px solid #d5e2da;border-radius:7px;font-size:14px}
+.btn{width:100%;padding:11px;border:none;border-radius:7px;background:#145f34;color:#fff;font-weight:600;font-size:14px;cursor:pointer}
+.btn-w{background:#e37400}.btn-o{background:#fff;color:#145f34;border:1px solid #145f34}
+.item{padding:8px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:5px}
+.cell{border:1px solid #d5e2da;border-radius:7px;padding:6px 2px;text-align:center;font-size:12px;background:#fff;cursor:pointer}
+.ap{background:#fef7e0;border-color:#f9ab00}.nuoi{background:#e6f4ea;border-color:#1e8e3e}.apnuoi{background:#e8f0fe;border-color:#1967d2}
+</style>
 </head>
 <body>
-
 <header>
-  <h1>
-    <span>🐦 TRẠI CHIM CÂU (1.800 Ô)</span>
-    <span style="font-size:11px; background:rgba(255,255,255,0.2); padding:3px 8px; border-radius:10px;">OFFLINE</span>
-  </h1>
+  <h1>🐦 TRẠI CHIM CÂU (1.800 Ô)</h1>
   <div id="syncStatus">Đang khởi động bộ nhớ iPhone...</div>
 </header>
-
-<div class="nav-tabs">
-  <button class="active" onclick="switchTab('tab-dash', this)">Tổng quan</button>
-  <button onclick="switchTab('tab-coops', this)">1.800 Ô</button>
-  <button onclick="switchTab('tab-work', this)">Ấp & Ghép</button>
-  <button onclick="switchTab('tab-care', this)">Bón dặm & Bán</button>
-  <button onclick="switchTab('tab-backup', this)">Cài đặt & JSON</button>
+<div class="tabs">
+  <button class="active" onclick="go('t1',this)">Tổng quan</button>
+  <button onclick="go('t2',this)">1.800 Ô</button>
+  <button onclick="go('t3',this)">Ghép & Bán</button>
+  <button onclick="go('t4',this)">Dữ liệu JSON</button>
 </div>
-
-<div class="container">
-  <!-- TAB 1: TỔNG QUAN -->
-  <div id="tab-dash" class="section active">
-    <div class="stats-grid">
-      <div class="stat-box"><div class="num" id="stIncubating">0</div><div class="lbl">Đang ấp</div></div>
-      <div class="stat-box"><div class="num" id="stRaising">0</div><div class="lbl">Đang nuôi con</div></div>
-      <div class="stat-box"><div class="num" id="stBoth">0</div><div class="lbl">Ấp & nuôi con</div></div>
-      <div class="stat-box"><div class="num" id="stWaitLay">0</div><div class="lbl">Chờ đẻ</div></div>
-      <div class="stat-box"><div class="num" id="stEmpty">0</div><div class="lbl">Ô trống</div></div>
-      <div class="stat-box"><div class="num" id="stReadySell">0</div><div class="lbl">Đến tuổi bán</div></div>
+<div class="box">
+  <div id="t1" class="sec active">
+    <div class="g3">
+      <div class="st"><b id="sAp">0</b><span>Đang ấp</span></div>
+      <div class="st"><b id="sNuoi">0</b><span>Nuôi con</span></div>
+      <div class="st"><b id="sBoth">0</b><span>Ấp & nuôi</span></div>
+      <div class="st"><b id="sCho">0</b><span>Chờ đẻ</span></div>
+      <div class="st"><b id="sTrong">0</b><span>Ô trống</span></div>
+      <div class="st"><b id="sBan">0</b><span>Tuổi bán</span></div>
     </div>
-
+    <div class="card"><h3>🍼 Tổ đang bón dặm (<span id="cCare">0</span>)</h3><div id="lCare"></div></div>
+    <div class="card"><h3>🐣 Đợt ghép đến hạn bán (25–30 ngày)</h3><div id="lSell"></div></div>
+    <div class="card"><h3>☠ Tổng hợp chim chết</h3><div id="lDeath" style="font-size:13px"></div></div>
+  </div>
+  <div id="t2" class="sec">
     <div class="card">
-      <h2>🍼 Tổ đang bón dặm chim yếu (<span id="careCount">0</span>)</h2>
-      <div id="dashCareList"><div style="color:var(--muted);font-size:13px;">Chưa có tổ cần bón dặm.</div></div>
+      <h3>▦ Cập nhật nhanh ô chuồng</h3>
+      <div class="r2">
+        <input id="cId" placeholder="Mã ô (VD: 003)" oninput="fillC(this.value)">
+        <select id="cSt"><option>Trống</option><option>Chờ đẻ</option><option>Đang ấp</option><option>Ấp và nuôi con</option><option>Đang nuôi con</option><option>Chim hậu bị</option></select>
+      </div>
+      <div class="r2">
+        <input id="cQty" type="number" placeholder="Số chim con" value="0">
+        <select id="cAge"><option value="">-- Giai đoạn --</option><option>1–5 ngày</option><option>6–10 ngày</option><option>11–15 ngày</option><option>16–20 ngày</option><option>21–25 ngày</option><option>25–30 ngày (xuất bán)</option></select>
+      </div>
+      <input id="cNote" placeholder="Ghi chú ô chuồng..." style="margin-bottom:8px">
+      <button class="btn" onclick="saveC()">💾 Lưu ô chuồng</button>
     </div>
-
     <div class="card">
-      <h2>🐣 Dự kiến xuất bán (25–30 ngày từ ngày ghép)</h2>
-      <div id="dashSellList"><div style="color:var(--muted);font-size:13px;">Chưa có đợt ghép đến hạn bán.</div></div>
-    </div>
-
-    <div class="card">
-      <h2>☠ Thống kê chim chết đã ghi nhận</h2>
-      <div id="dashDeathSummary" style="font-size:13px; color:var(--text);"></div>
+      <h3>🔍 Tra cứu 1.800 ô</h3>
+      <div class="r2">
+        <input id="qCoop" placeholder="Tìm mã ô..." oninput="drawCoops()">
+        <select id="fCoop" onchange="drawCoops()"><option value="ALL">Tất cả trạng thái</option><option>Đang ấp</option><option>Đang nuôi con</option><option>Ấp và nuôi con</option><option>Chờ đẻ</option><option>Trống</option></select>
+      </div>
+      <div id="cInfo" style="font-size:12px;color:#5c7064;margin-bottom:6px"></div>
+      <div class="grid" id="cGrid"></div>
     </div>
   </div>
-
-  <!-- TAB 2: QUẢN LÝ 1.800 Ô -->
-  <div id="tab-coops" class="section">
+  <div id="t3" class="sec">
     <div class="card">
-      <h2>▦ Cập nhật nhanh ô chuồng</h2>
-      <div class="row-2">
-        <div class="form-group">
-          <label>Mã ô (001 - 1800)</label>
-          <input type="text" id="editCoopId" placeholder="VD: 003, 048..." oninput="fillCoopForm(this.value)" />
-        </div>
-        <div class="form-group">
-          <label>Trạng thái ô</label>
-          <select id="editCoopStatus">
-            <option value="Trống">Trống</option>
-            <option value="Chờ đẻ">Chờ đẻ</option>
-            <option value="Đang ấp">Đang ấp</option>
-            <option value="Ấp và nuôi con">Ấp và nuôi con</option>
-            <option value="Đang nuôi con">Đang nuôi con</option>
-            <option value="Theo dõi ghép đôi">Theo dõi ghép đôi</option>
-            <option value="Chim hậu bị">Chim hậu bị</option>
-          </select>
-        </div>
-      </div>
-      <div class="row-3">
-        <div class="form-group">
-          <label>Số chim con</label>
-          <input type="number" id="editChickCount" value="0" min="0" max="6" />
-        </div>
-        <div class="form-group">
-          <label>Giai đoạn nuôi</label>
-          <select id="editChickAge">
-            <option value="">-- Chọn --</option>
-            <option value="1–5 ngày">1–5 ngày</option>
-            <option value="6–10 ngày">6–10 ngày</option>
-            <option value="11–15 ngày">11–15 ngày</option>
-            <option value="16–20 ngày">16–20 ngày</option>
-            <option value="21–25 ngày">21–25 ngày</option>
-            <option value="25–30 ngày (xuất bán)">25–30 ngày (xuất bán)</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Bố mẹ</label>
-          <select id="editParents">
-            <option value="Bình thường">Bình thường</option>
-            <option value="Đang theo dõi">Đang theo dõi</option>
-            <option value="Đã ghép đôi OK">Đã ghép đôi OK</option>
-            <option value="Bố mẹ bị nghẹo cổ">Nghẹo cổ</option>
-            <option value="Chim bố chết">Bố chết</option>
-            <option value="Chim mẹ chết">Mẹ chết</option>
-          </select>
-        </div>
-      </div>
-      <div class="form-group">
-        <label>Ghi chú / Cảnh báo nhanh</label>
-        <input type="text" id="editCoopNote" placeholder="VD: Tổ đi ỉa, chim con yếu, dẫm con..." />
-      </div>
-      <button class="btn" onclick="saveCoopDetail()">💾 Lưu thông tin ô chuồng</button>
+      <h3>♡ Xác nhận ghép chim con</h3>
+      <div class="r2"><input type="date" id="pDate"><input id="pSlots" placeholder="Mã ô (VD: 012, 031)"></div>
+      <div class="r2"><input type="number" id="pBirds" value="3" placeholder="Số chim"><input id="pNote" placeholder="Ghi chú ghép..."></div>
+      <button class="btn" onclick="addPair()">+ Lưu ghép con</button>
     </div>
-
     <div class="card">
-      <h2>🔍 Danh sách 1.800 ô</h2>
-      <div class="row-2" style="margin-bottom:8px;">
-              <input type="text" id="coopSearch" placeholder="Tìm mã ô (VD: 048)..." oninput="renderCoops()" />
-        <select id="coopFilter" onchange="renderCoops()">
-          <option value="ALL">Tất cả (1.800 ô)</option>
-          <option value="Đang ấp">Đang ấp</option>
-          <option value="Đang nuôi con">Đang nuôi con</option>
-          <option value="Ấp và nuôi con">Ấp và nuôi con</option>
-          <option value="Chờ đẻ">Chờ đẻ</option>
-          <option value="Trống">Trống</option>
-          <option value="25–30 ngày">Đến tuổi xuất bán</option>
-        </select>
-      </div>
-      <div id="coopCountInfo" style="font-size:12px; color:var(--muted); margin-bottom:8px;"></div>
-      <div class="coop-grid" id="coopGrid"></div>
+      <h3>▣ Ghi nhận bán chim</h3>
+      <div class="r2"><input type="date" id="sDate"><input type="number" id="sQty" placeholder="Số con bán"></div>
+      <div class="r2"><input type="number" id="sPrice" value="170000"><input id="sNote" placeholder="Ghi chú / Ô..."></div>
+      <button class="btn" onclick="addSale()">+ Lưu đơn bán</button>
+      <div id="lSales" style="margin-top:8px"></div>
     </div>
   </div>
-
-  <!-- TAB 3: TỔ ẤP & GHÉP CON -->
-  <div id="tab-work" class="section">
+  <div id="t4" class="sec">
     <div class="card">
-      <h2>♡ Xác nhận ghép chim con lên ổ</h2>
-      <div class="row-2">
-        <div class="form-group">
-          <label>Ngày ghép thực tế</label>
-          <input type="date" id="pairDate" />
-        </div>
-        <div class="form-group">
-          <label>Mã ô ghép (cách dấu phẩy)</label>
-          <input type="text" id="pairSlots" placeholder="VD: 012, 031" />
-        </div>
-      </div>
-      <div class="row-2">
-        <div class="form-group">
-          <label>Tổng số chim ghép</label>
-          <input type="number" id="pairBirds" value="3" min="1" />
-        </div>
-        <div class="form-group">
-          <label>Hình thức</label>
-          <select id="pairBonBo">
-            <option value="false">Ghép thông thường</option>
-            <option value="true">BÓN BỘ (mới nở 1–2 ngày)</option>
-          </select>
-        </div>
-      </div>
-      <div class="form-group">
-        <label>Ghi chú ghép con</label>
-        <input type="text" id="pairNote" placeholder="VD: Bón 1 bữa ghép tối..." />
-      </div>
-      <button class="btn" onclick="addPairing()">+ Xác nhận đã ghép</button>
+      <h3>📥 Nạp dữ liệu từ file JSON sao lưu</h3>
+      <input type="file" id="fJson" accept=".json,application/json" style="margin-bottom:9px">
+      <button class="btn btn-w" onclick="loadJson()">⬆️ Cập nhật dữ liệu từ JSON</button>
     </div>
-
     <div class="card">
-      <h2>🥚 Lịch sử đợt tổ ấp gần đây</h2>
-      <div id="incubationList"></div>
-    </div>
-
-    <div class="card">
-      <h2>📋 Lịch sử ghép con gần đây</h2>
-      <div id="pairingList"></div>
-    </div>
-  </div>
-
-  <!-- TAB 4: BÓN DẶM & XUẤT BÁN & CHI PHÍ -->
-  <div id="tab-care" class="section">
-    <div class="card">
-      <h2>🍼 Thêm tổ vào danh sách bón dặm</h2>
-      <div class="row-2">
-        <div class="form-group">
-          <label>Mã tổ</label>
-          <input type="text" id="careSlot" placeholder="VD: 349" />
-        </div>
-        <div class="form-group">
-          <label>Số con cần bón</label>
-          <input type="number" id="careQty" value="1" min="1" max="4" />
-        </div>
-      </div>
-      <div class="form-group">
-        <label>Ghi chú tình trạng</label>
-        <input type="text" id="careNote" placeholder="VD: Chim con gầy yếu: 1 con" />
-      </div>
-      <button class="btn btn-warn" onclick="addSupplementCare()">+ Thêm vào bón dặm</button>
-    </div>
-
-    <div class="card">
-      <h2>▣ Ghi nhận bán chim ra ràng</h2>
-      <div class="row-3">
-        <div class="form-group">
-          <label>Ngày bán</label>
-          <input type="date" id="saleDate" />
-        </div>
-        <div class="form-group">
-          <label>Phân loại</label>
-          <select id="saleGrade" onchange="updateSalePrice()">
-            <option value="1">Loại 1</option>
-            <option value="2">Loại 2</option>
-            <option value="3">Loại 3</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Số con bán</label>
-          <input type="number" id="saleQty" placeholder="VD: 50" />
-        </div>
-      </div>
-      <div class="row-2">
-        <div class="form-group">
-          <label>Đơn giá (VNĐ/con)</label>
-          <input type="number" id="salePrice" value="170000" />
-        </div>
-        <div class="form-group">
-          <label>Mã ô / Khách mua</label>
-          <input type="text" id="saleNote" placeholder="VD: Ô 006, 025..." />
-        </div>
-      </div>
-      <button class="btn" onclick="addSale()">+ Lưu giao dịch bán</button>
-      <div id="salesList" style="margin-top:10px;"></div>
-    </div>
-
-    <div class="card">
-      <h2>💸 Ghi nhận chi phí nhanh</h2>
-      <div class="row-2">
-        <div class="form-group">
-          <label>Tên khoản chi</label>
-          <input type="text" id="expName" placeholder="VD: Cám CP 6900, Men vi sinh..." />
-        </div>
-        <div class="form-group">
-          <label>Thành tiền (VNĐ)</label>
-          <input type="number" id="expAmount" placeholder="VD: 350000" />
-        </div>
-      </div>
-      <button class="btn btn-outline" onclick="addExpense()">+ Lưu khoản chi</button>
-      <div id="expenseList" style="margin-top:10px;"></div>
-    </div>
-  </div>
-
-  <!-- TAB 5: CÀI ĐẶT & SAO LƯU JSON -->
-  <div id="tab-backup" class="section">
-    <div class="card">
-      <h2>📥 Khôi phục dữ liệu từ file JSON</h2>
-      <p style="font-size:13px; color:var(--muted); line-height:1.45;">
-        Chọn tệp sao lưu <b>.json</b> (định dạng <code>pigeon-farm-backup</code>) để nạp toàn bộ 1.800 ô chuồng, lịch ấp, ghép con, bón dặm và thống kê vào bộ nhớ offline của iPhone.
-      </p>
-      <input type="file" id="jsonFileInput" accept=".json,application/json" style="margin-bottom:10px;" />
-      <button class="btn btn-warn" onclick="importJsonFile()">⬆️ Nạp dữ liệu từ file JSON</button>
-    </div>
-
-    <div class="card">
-      <h2>📤 Tải bản sao lưu JSON dự phòng</h2>
-      <p style="font-size:13px; color:var(--muted); line-height:1.45;">
-        Xuất toàn bộ dữ liệu hiện tại thành tệp <b>.json</b> chuẩn (giữ nguyên cấu trúc version 4) để lưu vào Files / iCloud Drive.
-      </p>
-      <button class="btn btn-outline" onclick="exportJsonFile()">⬇️ Tải bản sao lưu JSON về máy</button>
+      <h3>📤 Xuất file sao lưu JSON</h3>
+      <button class="btn btn-o" onclick="saveJson()">⬇️ Tải bản sao lưu JSON về iPhone</button>
     </div>
   </div>
 </div>
-
-<div id="toast"></div>
-
 <script>
-  const DB_NAME = 'PigeonFarmOffline_1800_DB';
-  const STORE_NAME = 'records';
-  const MAIN_KEY = 'main';
+const DB_N='PigeonFarm_V4_Offline',ST_N='store',K_N='main';
+let meta={format:'pigeon-farm-backup',version:4,thaoDB:null},db={coops:[],supplementCare:[],incubations:[],pairings:[],chickDeaths:[],hatchDeaths:[],turnoverDeaths:[],sales:[],expenses:[],prices:{"1":170000,"2":150000,"3":130000}};
 
-  let fullBackupMeta = {
-    format: 'pigeon-farm-backup',
-    version: 4,
-    thaoDB: null,
-    notes: 'Dữ liệu lưu offline trên iPhone.'
-  };
-
-  let db = createBlankDB();
-
-  function createBlankDB() {
-    const coops = [];
-    for (let i = 1; i <= 1800; i++) {
-      coops.push({
-        id: String(i).padStart(3, '0'),
-        status: 'Trống',
-        parents: 'Bình thường',
-        chickCount: 0,
-        chickAge: '',
-        quickNotes: [],
-        operationalNote: ''
-      });
-    }
-    return {
-      coops,
-      dailyInputLog: {},
-      issueTracking: {},
-      supplementCare: [],
-      incubations: [],
-      incubationDrops: [],
-      raisingProfiles: [],
-      eggPhotoLogs: [],
-      incidents: [],
-      issues: [],
-      eggs: [],
-      pairings: [],
-      chicks: [],
-      chickDeaths: [],
-      hatchDeaths: [],
-      turnoverDeaths: [],
-      transfers: [],
-      sales: [],
-      expenses: [],
-      manureSales: [],
-      incubationPlans: [],
-      eggOutcomes: [],
-      parentBlacklist: [],
-      prices: { "1": 170000, "2": 150000, "3": 130000 }
-    };
-  }
-
-  function openOfflineDB() {
-    return new Promise((resolve, reject) => {
-      const req = indexedDB.open(DB_NAME, 1);
-      req.onupgradeneeded = () => {
-        const d = req.result;
-        if (!d.objectStoreNames.contains(STORE_NAME)) d.createObjectStore(STORE_NAME);
-      };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
-    });
-  }
-
-  async function saveDB() {
-    try {
-      const idb = await openOfflineDB();
-      const payload = {
-        ...fullBackupMeta,
-        createdAt: new Date().toISOString(),
-        farmDB: db
-      };
-      await new Promise((resolve, reject) => {
-        const tx = idb.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).put(payload, MAIN_KEY);
-        tx.oncomplete = () => { idb.close(); resolve(); };
-        tx.onerror = () => { idb.close(); reject(tx.error); };
-      });
-      document.getElementById('syncStatus').textContent = '✓ Đã lưu trên iPhone · Offline (' + new Date().toLocaleTimeString('vi-VN') + ')';
-      renderAll();
-    } catch (err) {
-      showToast('Lỗi lưu dữ liệu: ' + err.message);
-    }
-  }
-
-  async function bootApp() {
-    setTodayDefaults();
-    try {
-      const idb = await openOfflineDB();
-      const saved = await new Promise((resolve, reject) => {
-        const tx = idb.transaction(STORE_NAME, 'readonly');
-        const req = tx.objectStore(STORE_NAME).get(MAIN_KEY);
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-        tx.oncomplete = () => idb.close();
-      });
-      if (saved && saved.farmDB && Array.isArray(saved.farmDB.coops)) {
-        fullBackupMeta.format = saved.format || 'pigeon-farm-backup';
-        fullBackupMeta.version = saved.version || 4;
-        fullBackupMeta.thaoDB = saved.thaoDB || null;
-        db = normalizeFarmDB(saved.farmDB);
-        document.getElementById('syncStatus').textContent = '✓ Đã tải ' + db.coops.length + ' ô từ bộ nhớ iPhone · Offline';
-      } else {
-        document.getElementById('syncStatus').textContent = 'Sẵn sàng · Vào "Cài đặt & JSON" để nạp file sao lưu';
-      }
-    } catch (e) {
-      document.getElementById('syncStatus').textContent = 'Chế độ Offline sẵn sàng';
-    }
-    renderAll();
-  }
-
-  function normalizeFarmDB(src) {
-    const base = createBlankDB();
-    return {
-      ...base,
-      ...src,
-      coops: Array.isArray(src.coops) && src.coops.length ? src.coops : base.coops,
-      supplementCare: Array.isArray(src.supplementCare) ? src.supplementCare : [],
-      incubations: Array.isArray(src.incubations) ? src.incubations : [],
-      incubationDrops: Array.isArray(src.incubationDrops) ? src.incubationDrops : [],
-      pairings: Array.isArray(src.pairings) ? src.pairings : [],
-      chickDeaths: Array.isArray(src.chickDeaths) ? src.chickDeaths : [],
-      hatchDeaths: Array.isArray(src.hatchDeaths) ? src.hatchDeaths : [],
-      turnoverDeaths: Array.isArray(src.turnoverDeaths) ? src.turnoverDeaths : [],
-      sales: Array.isArray(src.sales) ? src.sales : [],
-      expenses: Array.isArray(src.expenses) ? src.expenses : [],
-      prices: src.prices || { "1": 170000, "2": 150000, "3": 130000 }
-    };
-  }
-
-  async function importJsonFile() {
-    const input = document.getElementById('jsonFileInput');
-    const file = input && input.files ? input.files[0] : null;
-    if (!file) {
-      showToast('Vui lòng chọn tệp .json trước!');
-      return;
-    }
-    try {
-      const rawText = await file.text();
-      const parsedObj = JSON.parse(rawText);
-      const importedFarm = (parsedObj && parsedObj.farmDB) ? parsedObj.farmDB : parsedObj;
-      if (!importedFarm || !Array.isArray(importedFarm.coops)) {
-        throw new Error('Cấu trúc tệp JSON không hợp lệ.');
-      }
-      if (!confirm('Nạp dữ liệu từ "' + file.name + '" (' + importedFarm.coops.length + ' ô chuồng)? Dữ liệu hiện tại trên app sẽ được thay thế.')) {
-        return;
-      }
-      if (parsedObj.format) fullBackupMeta.format = parsedObj.format;
-      if (parsedObj.version) fullBackupMeta.version = parsedObj.version;
-      if ('thaoDB' in parsedObj) fullBackupMeta.thaoDB = parsedObj.thaoDB;
-      db = normalizeFarmDB(importedFarm);
-      await saveDB();
-      input.value = '';
-      updateSalePrice();
-      alert('Đã khôi phục thành công ' + db.coops.length + ' ô chuồng và toàn bộ lịch sử!');
-    } catch (err) {
-      alert('Không khôi phục được: ' + (err && err.message ? err.message : 'Tệp JSON không hợp lệ.'));
-    }
-  }
-
-  function exportJsonFile() {
-    const payload = {
-      ...fullBackupMeta,
-      createdAt: new Date().toISOString(),
-      farmDB: db
-    };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'trai-chim-backup-' + new Date().toISOString().slice(0, 10) + '.json';
-    a.click();
-    URL.revokeObjectURL(url);
-    showToast('✓ Đã tải tệp sao lưu JSON');
-  }
-
-  function normalizeCoopId(raw) {
-    const s = String(raw || '').trim();
-    if (!s) return '';
-    return /^\d+$/.test(s) && s.length < 3 ? s.padStart(3, '0') : s;
-  }
-
-  function fillCoopForm(rawId) {
-    const id = normalizeCoopId(rawId);
-    const c = db.coops.find(x => String(x.id) === id);
-    if (!c) return;
-    document.getElementById('editCoopStatus').value = c.status || 'Trống';
-    document.getElementById('editChickCount').value = c.chickCount || 0;
-    document.getElementById('editChickAge').value = c.chickAge || '';
-    document.getElementById('editParents').value = c.parents || 'Bình thường';
-    document.getElementById('editCoopNote').value = c.operationalNote || (c.quickNotes || []).join(', ');
-  }
-
-  function selectCoopFromGrid(id) {
-    document.getElementById('editCoopId').value = id;
-    fillCoopForm(id);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function saveCoopDetail() {
-    const id = normalizeCoopId(document.getElementById('editCoopId').value);
-    if (!id) { showToast('Nhập mã ô cần cập nhật!'); return; }
-    let c = db.coops.find(x => String(x.id) === id);
-    if (!c) {
-      c = { id, quickNotes: [] };
-      db.coops.push(c);
-    }
-    c.status = document.getElementById('editCoopStatus').value;
-    c.chickCount = parseInt(document.getElementById('editChickCount').value, 10) || 0;
-    c.chickAge = document.getElementById('editChickAge').value;
-    c.parents = document.getElementById('editParents').value;
-    c.operationalNote = document.getElementById('editCoopNote').value.trim();
-    c.statusManual = true;
-    saveDB();
-    showToast('✓ Đã lưu ô ' + id);
-  }
-
-  function addPairing() {
-    const date = document.getElementById('pairDate').value;
-    const rawSlots = document.getElementById('pairSlots').value;
-    const birds = parseInt(document.getElementById('pairBirds').value, 10) || 3;
-    const bonBo = document.getElementById('pairBonBo').value === 'true';
-    const note = document.getElementById('pairNote').value.trim();
-
-    const slots = rawSlots.split(',').map(s => normalizeCoopId(s)).filter(Boolean);
-    if (!date || !slots.length) { showToast('Nhập ngày ghép và mã ô!'); return; }
-
-    const perNest = Math.max(1, Math.round(birds / slots.length));
-    const slotBirdCounts = {};
-    slots.forEach(s => {
-      slotBirdCounts[s] = perNest;
-      const c = db.coops.find(x => String(x.id) === s);
-      if (c) {
-        c.status = 'Đang nuôi con';
-        c.chickCount = perNest;
-        c.chickAge = '1–5 ngày';
-        c.statusManual = true;
-      }
-    });
-
-    db.pairings.unshift({
-      id: 'pair_' + Date.now(),
-      date,
-      nests: slots.length,
-      birds,
-      slots,
-      slotBirdCounts,
-      bonBo,
-      note: note || (bonBo ? 'Ghép bón bộ' : 'Ghép con lên ổ')
-    });
-
-    document.getElementById('pairSlots').value = '';
-    document.getElementById('pairNote').value = '';
-    saveDB();
-    showToast('✓ Đã xác nhận ghép ' + birds + ' chim vào ' + slots.join(', '));
-  }
-
-  function addSupplementCare() {
-    const slot = normalizeCoopId(document.getElementById('careSlot').value);
-    const activeCount = parseInt(document.getElementById('careQty').value, 10) || 1;
-    const lastNote = document.getElementById('careNote').value.trim() || ('Chim con gầy yếu: ' + activeCount + ' con');
-    if (!slot) { showToast('Nhập mã tổ cần bón dặm!'); return; }
-
-    db.supplementCare.unshift({
-      id: 'care_' + Date.now(),
-      slot,
-      activeCount,
-      lastNote,
-      startDate: new Date().toISOString().slice(0, 10),
-      status: 'active',
-      weekLogs: [],
-      adjustments: []
-    });
-    document.getElementById('careSlot').value = '';
-    document.getElementById('careNote').value = '';
-    saveDB();
-    showToast('✓ Đã thêm tổ ' + slot + ' vào bón dặm');
-  }
-
-  function finishSupplementCare(id) {
-    const item = db.supplementCare.find(x => x.id === id);
-    if (item) {
-      item.status = 'done';
-      saveDB();
-      showToast('✓ Đã hoàn thành bón dặm tổ ' + item.slot);
-    }
-  }
-
-  function updateSalePrice() {
-    const grade = document.getElementById('saleGrade').value;
-    const p = (db.prices && db.prices[grade]) || 170000;
-    document.getElementById('salePrice').value = p;
-  }
-
-  function addSale() {
-    const date = document.getElementById('saleDate').value;
-    const grade = document.getElementById('saleGrade').value;
-    const count = parseInt(document.getElementById('saleQty').value, 10) || 0;
-    const price = parseInt(document.getElementById('salePrice').value, 10) || 0;
-    const note = document.getElementById('saleNote').value.trim();
-    if (!date || count <= 0) { showToast('Nhập ngày và số lượng chim bán!'); return; }
-
-    db.sales.unshift({
-      id: 'sale_' + Date.now(),
-      date,
-      grade,
-      count,
-      price,
-      amount: count * price,
-      note
-    });
-    document.getElementById('saleQty').value = '';
-    document.getElementById('saleNote').value = '';
-    saveDB();
-    showToast('✓ Đã lưu đơn bán ' + count + ' con');
-  }
-
-  function addExpense() {
-    const name = document.getElementById('expName').value.trim();
-    const amount = parseInt(document.getElementById('expAmount').value, 10) || 0;
-    if (!name || amount <= 0) { showToast('Nhập tên khoản chi và số tiền!'); return; }
-
-    db.expenses.unshift({
-      id: 'exp_' + Date.now(),
-      date: new Date().toISOString().slice(0, 10),
-      category: 'Chi phí khác',
-      name,
-      qty: 1,
-      price: amount,
-      amount
-    });
-    document.getElementById('expName').value = '';
-    document.getElementById('expAmount').value = '';
-    saveDB();
-    showToast('✓ Đã lưu khoản chi');
-  }
-
-  function renderAll() {
-    const coops = db.coops || [];
-    document.getElementById('stIncubating').textContent = coops.filter(c => c.status === 'Đang ấp').length;
-    document.getElementById('stRaising').textContent = coops.filter(c => c.status === 'Đang nuôi con').length;
-    document.getElementById('stBoth').textContent = coops.filter(c => c.status === 'Ấp và nuôi con').length;
-    document.getElementById('stWaitLay').textContent = coops.filter(c => c.status === 'Chờ đẻ').length;
-    document.getElementById('stEmpty').textContent = coops.filter(c => c.status === 'Trống').length;
-    document.getElementById('stReadySell').textContent = coops.filter(c => (c.chickAge || '').includes('25–30')).length;
-
-    const activeCare = (db.supplementCare || []).filter(x => x.status === 'active');
-    document.getElementById('careCount').textContent = activeCare.length;
-    document.getElementById('dashCareList').innerHTML = activeCare.length ? activeCare.map(c => `
-      <div class="list-item">
-        <div>
-          <b>Tổ ${c.slot}</b> · Cần bón: <b>${c.activeCount} con</b>
-          <div style="font-size:12px;color:var(--muted);">Từ ${c.startDate} · ${c.lastNote || ''}</div>
-        </div>
-        <button class="btn btn-sm btn-outline" onclick="finishSupplementCare('${c.id}')">Xong</button>
-      </div>
-    `).join('') : '<div style="color:var(--muted);font-size:13px;">Không có tổ đang bón dặm.</div>';
-
-    const now = new Date();
-    const readyPairs = (db.pairings || []).filter(p => {
-      if (!p.date || !p.slots || !p.slots.length) return false;
-      const diffDays = Math.floor((now - new Date(p.date)) / 86400000);
-      return diffDays >= 20 && diffDays <= 35;
-    }).slice(0, 12);
-
-    document.getElementById('dashSellList').innerHTML = readyPairs.length ? readyPairs.map(p => {
-      const diffDays = Math.floor((now - new Date(p.date)) / 86400000);
-      return `<div class="list-item">
-        <div>
-          <b>Ô ${p.slots.join(', ')}</b> (${p.birds} con)
-          <div style="font-size:12px;color:var(--muted);">Ngày ghép: ${p.date} · Tuổi chim: <b>${diffDays} ngày</b></div>
-        </div>
-        <span class="badge ${diffDays >= 25 ? 'warn' : ''}">${diffDays >= 25 ? 'Xuất bán' : 'Sắp bán'}</span>
-        <span class="badge ${diffDays >= 25 ? 'warn' : ''}">${diffDays >= 25 ? 'Xuất bán' : 'Sắp bán'}</span>
-      </div>`;
-    }).join('') : '<div style="color:var(--muted);font-size:13px;">Chưa có đợt ghép nào chạm mốc 25–30 ngày.</div>';
-
-    const d1 = (db.chickDeaths || []).reduce((s, x) => s + (Number(x.count) || 0), 0);
-    const d2 = (db.hatchDeaths || []).reduce((s, x) => s + (Number(x.count) || 0), 0);
-    const d3 = (db.turnoverDeaths || []).reduce((s, x) => s + (Number(x.count) || 0), 0);
-    document.getElementById('dashDeathSummary').innerHTML = `
-      • Chết khi nuôi trên ổ: <b>${d1} con</b><br/>
-      • Nở nhưng chết sau nở: <b>${d2} con</b><br/>
-      • Chết khi đi đảo tổ: <b>${d3} con</b>
-    `;
-
-    document.getElementById('incubationList').innerHTML = (db.incubations || []).slice().reverse().slice(0, 10).map(inc => `
-      <div class="list-item">
-        <div>
-          <b>Ngày ${inc.date}</b> · <b>${inc.count} tổ</b>
-          <div style="font-size:11px;color:var(--muted);">Ô: ${(inc.slots || []).slice(0, 12).join(', ')}${(inc.slots || []).length > 12 ? '...' : ''}</div>
-        </div>
-        <span class="badge warn">Tổ ấp</span>
-      </div>
-    `).join('') || '<div style="color:var(--muted);font-size:13px;">Chưa có dữ liệu tổ ấp.</div>';
-
-    document.getElementById('pairingList').innerHTML = (db.pairings || []).slice().reverse().slice(0, 12).map(p => `
-      <div class="list-item">
-        <div>
-          <b>${p.date}</b> · Ô <b>${(p.slots || []).join(', ') || p.nests}</b> (${p.birds} con)
-          <div style="font-size:11px;color:var(--muted);">${p.note || ''} ${p.bonBo ? '· [Bón bộ]' : ''}</div>
-        </div>
-        <span class="badge">Ghép con</span>
-      </div>
-    `).join('') || '<div style="color:var(--muted);font-size:13px;">Chưa có lịch sử ghép con.</div>';
-
-    document.getElementById('salesList').innerHTML = (db.sales || []).slice(0, 10).map(s => `
-      <div class="list-item">
-        <div><b>${s.date}</b> · Loại ${s.grade || 1}: <b>${s.count} con</b> <span style="color:var(--muted);">(${s.note || ''})</span></div>
-        <span class="badge">${Number(s.amount || 0).toLocaleString('vi-VN')} đ</span>
-      </div>
-    `).join('');
-
-    document.getElementById('expenseList').innerHTML = (db.expenses || []).slice(0, 10).map(e => `
-      <div class="list-item">
-        <div><b>${e.date}</b> · ${e.name}</div>
-        <span class="badge danger">-${Number(e.amount || 0).toLocaleString('vi-VN')} đ</span>
-      </div>
-    `).join('');
-
-    renderCoops();
-  }
-
-  function renderCoops() {
-    const q = (document.getElementById('coopSearch').value || '').trim().toLowerCase();
-    const filter = document.getElementById('coopFilter').value;
-    const grid = document.getElementById('coopGrid');
-
-    const matched = (db.coops || []).filter(c => {
-      const idStr = String(c.id || '').toLowerCase();
-      const st = c.status || 'Trống';
-      const age = c.chickAge || '';
-      if (q && !idStr.includes(q)) return false;
-      if (filter === '25–30 ngày') return age.includes('25–30');
-      if (filter !== 'ALL' && st !== filter) return false;
-      return true;
-    });
-
-    document.getElementById('coopCountInfo').textContent = `Tìm thấy ${matched.length} ô (đang hiện ${Math.min(matched.length, 240)} ô đầu · chạm để sửa)`;
-
-    grid.innerHTML = matched.slice(0, 240).map(c => {
-      const st = c.status || 'Trống';
-      let cls = '';
-      if (st === 'Đang ấp') cls = 'ap';
-      else if (st === 'Đang nuôi con') cls = 'nuoi';
-      else if (st === 'Ấp và nuôi con') cls = 'apnuoi';
-      else if (st === 'Chờ đẻ') cls = 'chode';
-      if ((c.quickNotes && c.quickNotes.length) || (c.parents && c.parents !== 'Bình thường' && c.parents !== 'Không xác định')) {
-        cls += ' warn';
-      }
-      const sub = c.chickCount ? `${c.chickCount} con` : st;
-      return `<div class="coop-cell ${cls}" onclick="selectCoopFromGrid('${c.id}')">
-        <div style="font-weight:700;">${c.id}</div>
-        <div style="font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${sub}</div>
-      </div>`;
-    }).join('');
-  }
-
-  function switchTab(tabId, btn) {
-    document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('.nav-tabs button').forEach(el => el.classList.remove('active'));
-    document.getElementById(tabId).classList.add('active');
-    btn.classList.add('active');
-  }
-
-  function setTodayDefaults() {
-    const today = new Date().toISOString().slice(0, 10);
-    ['pairDate', 'saleDate'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el && !el.value) el.value = today;
-    });
-  }
-
-  function showToast(msg) {
-    const t = document.getElementById('toast');
-    if (!t) return;
-    t.textContent = msg;
-    t.style.display = 'block';
-    clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
-  }
-
-  bootApp();
+function openIDB(){return new Promise((res,rej)=>{const r=indexedDB.open(DB_N,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST_N);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function persist(){
+  const d=await openIDB();
+  await new Promise((res,rej)=>{const tx=d.transaction(ST_N,'readwrite');tx.objectStore(ST_N).put({...meta,createdAt:new Date().toISOString(),farmDB:db},K_N);tx.oncomplete=()=>{d.close();res();};tx.onerror=()=>rej(tx.error);});
+  document.getElementById('syncStatus').textContent='✓ Đã lưu offline trên iPhone ('+new Date().toLocaleTimeString('vi-VN')+')';
+  drawAll();
+}
+async function init(){
+  const td=new Date().toISOString().slice(0,10);document.getElementById('pDate').value=td;document.getElementById('sDate').value=td;
+  try{
+    const d=await openIDB();
+    const val=await new Promise(res=>{const tx=d.transaction(ST_N,'readonly');const q=tx.objectStore(ST_N).get(K_N);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null);});
+    if(val&&val.farmDB&&Array.isArray(val.farmDB.coops)){db={...db,...val.farmDB};document.getElementById('syncStatus').textContent='✓ Đã tải '+db.coops.length+' ô từ bộ nhớ iPhone';}
+    else{for(let i=1;i<=1800;i++)db.coops.push({id:String(i).padStart(3,'0'),status:'Trống',chickCount:0,chickAge:'',parents:'Bình thường',quickNotes:[]});document.getElementById('syncStatus').textContent='Sẵn sàng · Vào tab "Dữ liệu JSON" để nạp file';}
+  }catch(e){document.getElementById('syncStatus').textContent='Sẵn sàng Offline';}
+  drawAll();
+}
+async function loadJson(){
+  const f=document.getElementById('fJson').files[0];if(!f)return alert('Chọn tệp .json trước!');
+  try{
+    const obj=JSON.parse(await f.text()),data=obj.farmDB||obj;
+    if(!Array.isArray(data.coops))throw new Error('File JSON không hợp lệ');
+    if(!confirm('Nạp '+data.coops.length+' ô chuồng từ file này?'))return;
+    if(obj.format)meta.format=obj.format;if(obj.version)meta.version=obj.version;if('thaoDB' in obj)meta.thaoDB=obj.thaoDB;
+    db={...db,...data};await persist();alert('Đã khôi phục thành công '+db.coops.length+' ô chuồng!');
+  }catch(e){alert('Lỗi đọc JSON: '+e.message);}
+}
+function saveJson(){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...meta,createdAt:new Date().toISOString(),farmDB:db},null,2)],{type:'application/json'}));
+  a.download='trai-chim-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+} function pad(v){const s=String(v||'').trim();return /^\d+$/.test(s)&&s.length<3?s.padStart(3,'0'):s;}
+function fillC(v){const c=db.coops.find(x=>String(x.id)===pad(v));if(!c)return;document.getElementById('cSt').value=c.status||'Trống';document.getElementById('cQty').value=c.chickCount||0;document.getElementById('cAge').value=c.chickAge||'';document.getElementById('cNote').value=c.operationalNote||(c.quickNotes||[]).join(', ');}
+function pickC(id){document.getElementById('cId').value=id;fillC(id);window.scrollTo(0,0);}
+function saveC(){const id=pad(document.getElementById('cId').value);const c=db.coops.find(x=>String(x.id)===id);if(!c)return alert('Không thấy mã ô');c.status=document.getElementById('cSt').value;c.chickCount=+document.getElementById('cQty').value||0;c.chickAge=document.getElementById('cAge').value;c.operationalNote=document.getElementById('cNote').value;persist();}
+function addPair(){const date=document.getElementById('pDate').value,slots=document.getElementById('pSlots').value.split(',').map(pad).filter(Boolean),birds=+document.getElementById('pBirds').value||3;if(!slots.length)return alert('Nhập mã ô');db.pairings.unshift({id:'p_'+Date.now(),date,nests:slots.length,birds,slots,note:document.getElementById('pNote').value});slots.forEach(s=>{const c=db.coops.find(x=>String(x.id)===s);if(c){c.status='Đang nuôi con';c.chickCount=Math.round(birds/slots.length);c.chickAge='1–5 ngày';}});persist();}
+function addSale(){const date=document.getElementById('sDate').value,count=+document.getElementById('sQty').value||0,price=+document.getElementById('sPrice').value||0;if(count<=0)return alert('Nhập số con');db.sales.unshift({id:'s_'+Date.now(),date,count,price,amount:count*price,note:document.getElementById('sNote').value});persist();}
+function drawAll(){
+  const cs=db.coops||[];
+  document.getElementById('sAp').textContent=cs.filter(c=>c.status==='Đang ấp').length;
+  document.getElementById('sNuoi').textContent=cs.filter(c=>c.status==='Đang nuôi con').length;
+  document.getElementById('sBoth').textContent=cs.filter(c=>c.status==='Ấp và nuôi con').length;
+  document.getElementById('sCho').textContent=cs.filter(c=>c.status==='Chờ đẻ').length;
+  document.getElementById('sTrong').textContent=cs.filter(c=>c.status==='Trống').length;
+  document.getElementById('sBan').textContent=cs.filter(c=>(c.chickAge||'').includes('25–30')).length;
+  const care=(db.supplementCare||[]).filter(x=>x.status==='active');document.getElementById('cCare').textContent=care.length;
+  document.getElementById('lCare').innerHTML=care.map(x=>`<div class="item"><span><b>Tổ ${x.slot}</b> (${x.activeCount} con)</span><span>${x.lastNote||''}</span></div>`).join('')||'Không có';
+  const now=new Date(),sell=(db.pairings||[]).filter(p=>p.date&&p.slots?.length&&((now-new Date(p.date))/864e5)>=20&&((now-new Date(p.date))/864e5)<=35).slice(0,15);
+  document.getElementById('lSell').innerHTML=sell.map(p=>`<div class="item"><span><b>Ô ${p.slots.join(',')}</b> (${p.birds} con)</span><span>Ghép ${p.date}</span></div>`).join('')||'Chưa có';
+  const d1=(db.chickDeaths||[]).reduce((a,b)=>a+(+b.count||0),0),d2=(db.hatchDeaths||[]).reduce((a,b)=>a+(+b.count||0),0),d3=(db.turnoverDeaths||[]).reduce((a,b)=>a+(+b.count||0),0);
+  document.getElementById('lDeath').innerHTML=`Nuôi trên ổ: <b>${d1}</b> · Sau nở: <b>${d2}</b> · Đảo tổ: <b>${d3}</b>`;
+  document.getElementById('lSales').innerHTML=(db.sales||[]).slice(0,10).map(s=>`<div class="item"><span>${s.date}: <b>${s.count} con</b></span><span>${(s.amount||0).toLocaleString()}đ</span></div>`).join('');
+  drawCoops();
+}
+function drawCoops(){
+  const q=document.getElementById('qCoop').value.trim().toLowerCase(),f=document.getElementById('fCoop').value;
+  const m=(db.coops||[]).filter(c=>(!q||String(c.id).toLowerCase().includes(q))&&(f==='ALL'||c.status===f));
+  document.getElementById('cInfo').textContent=`Tìm thấy ${m.length} ô (hiện ${Math.min(m.length,200)} ô đầu)`;
+  document.getElementById('cGrid').innerHTML=m.slice(0,200).map(c=>{
+    const cls=c.status==='Đang ấp'?'ap':c.status==='Đang nuôi con'?'nuoi':c.status==='Ấp và nuôi con'?'apnuoi':'';
+    return `<div class="cell ${cls}" onclick="pickC('${c.id}')"><b>${c.id}</b><div style="font-size:10px;color:#5c7064">${c.chickCount?c.chickCount+' con':c.status}</div></div>`;
+  }).join('');
+}
+function go(id,b){document.querySelectorAll('.sec').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');b.classList.add('active');}
+init();
 </script>
 </body>
 </html>
-
